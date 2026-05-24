@@ -1,0 +1,51 @@
+services:
+  catalog-service:
+    container_name: catalog-service
+    build: 
+      context: ./LivelySheets.CatalogService
+      dockerfile: ./LivelySheets.CatalogService.API/Dockerfile
+    image: catalog-service-image
+    ports:
+      - 5292:8080
+      - 7131:8081
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - sqlserver
+      - rabbitmq
+    
+  matchup-service:
+    container_name: matchup-service
+    build: 
+      context: ./LivelySheets.MatchupService
+      dockerfile: ./LivelySheets.MatchupService.API/Dockerfile
+    image: matchup-service-image
+    ports:
+      - 5245:8080
+      - 7071:8081
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - sqlserver
+      - rabbitmq
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: lively-sheets-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong!Passw0rd"
+    ports:
+      - 1433:1433
+    volumes:
+      - sql-server-data:/var/opt/mssql
+  
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - 15672:15672 # RabbitMQ Management UI
+      - 5672:5672 # RabbitMQ AMQP
+
+volumes:
+  sql-server-data:
